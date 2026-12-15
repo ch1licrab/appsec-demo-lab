@@ -35,6 +35,7 @@ Ports bind to 127.0.0.1 only.
 
 - [VULNERABILITIES.md](docs/VULNERABILITIES.md): catalogue, expected scanner capability, and a results column to fill in after each scan
 - [DEMO-PLAYBOOK.md](docs/DEMO-PLAYBOOK.md): 10 prospect-ready demo cards with copy-paste exploits and talk track
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): how the containers, repo and IaC connect, attack paths across services, and where each scanner type plugs in (Mermaid diagrams)
 - [DEPLOY.md](docs/DEPLOY.md): running on an allowlisted VM so external DAST, API and WAF scanners can reach it
 
 ## Rules for using this in demos
