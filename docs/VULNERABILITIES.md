@@ -78,6 +78,6 @@ public bucket). That is the story to tell if the scanner's cloud view shows atta
 ## Attack chains for demos
 
 1. **Shop to bank in three requests.** W03 SQLi login bypass as admin, then W05 to read any customer's order and card digits.
-2. **SSRF to secrets.** W06 image import fetches `http://web:8080/debug/env` (W12) and returns the AWS keys. In a real cloud deployment the same request hits `169.254.169.254` (C04).
+2. **SSRF to secrets.** W06 image import fetches `http://web:8080/debug/env` (W12) and returns the container environment and the Flask session key (the AWS keys live only in source, for SAST). In a real cloud deployment with IMDSv1 the same request hits `169.254.169.254` and returns role credentials (C04).
 3. **Customer to admin on the API.** A03 mass-assign `role=admin`, then A05 delete users. Or skip login entirely with A02 `alg=none`.
 4. **Forgotten API.** A09 `/api/v0/users` is missing from `openapi.yaml`, so spec-driven testing never sees it. Good for showing traffic-based API discovery.
