@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>{{ title }}</h2>
+<form><input name="{{ field }}" value="{{ placeholder }}"><button>Run</button></form>
+{% if output is not none %}<pre>{{ output }}</pre>{% endif %}</div>
+{% endblock %}

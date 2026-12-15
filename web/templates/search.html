@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<form action="/search"><input name="q" value="{{ q }}"><button>Search</button></form>
+<h3>Results for: {{ q|safe }}</h3>
+{% if error %}<pre class="err">{{ error }}</pre>{% endif %}
+{% for r in rows %}<div class="card"><b>{{ r[1] }}</b> &middot; {{ r[2] }}<br>{{ r[3] }}</div>{% else %}<p>No products found.</p>{% endfor %}
+{% endblock %}

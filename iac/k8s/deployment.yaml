@@ -1,0 +1,39 @@
+# INTENTIONALLY MISCONFIGURED. Scan-only. Do not kubectl apply to a real cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lumen-web
+  namespace: default            # [VULN-K01] workloads in default namespace
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: lumen-web}}
+  template:
+    metadata: {labels: {app: lumen-web}}
+    spec:
+      hostNetwork: true         # [VULN-K02] shares node network
+      hostPID: true             # [VULN-K02] sees all node processes
+      automountServiceAccountToken: true
+      containers:
+        - name: web
+          image: lumen/web:latest           # [VULN-K03] mutable tag
+          securityContext:
+            privileged: true                # [VULN-K04] privileged container
+            runAsUser: 0                    # [VULN-K04] root
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+          env:
+            - name: AWS_SECRET_ACCESS_KEY   # [VULN-K05] secret in plain env
+              value: q8Vb3LkP0zR7tYw2NcXe5HjM9sDf1GaU6iOp4KlZ
+          volumeMounts:
+            - {name: host-root, mountPath: /host}
+          # [VULN-K06] no resource limits, no probes
+      volumes:
+        - name: host-root
+          hostPath: {path: /}               # [VULN-K07] host filesystem mounted
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: lumen-default-admin}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin}
+subjects:                                   # [VULN-K08] default SA is cluster-admin
+  - {kind: ServiceAccount, name: default, namespace: default}

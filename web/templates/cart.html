@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>Your cart</h2>{% for i in items %}<p>{{ i }}</p>{% else %}<p>Empty</p>{% endfor %}</div>
+{% endblock %}

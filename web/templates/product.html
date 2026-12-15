@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>{{ product.name }}</h2><p>{{ product.description }}</p><b>${{ '%.2f' % product.price }}</b></div>
+<h3>Reviews</h3>
+{% for r in reviews %}<div class="card"><b>{{ r.author }}</b>: {{ r.body|safe }}</div>{% endfor %}
+<form method="post"><textarea name="body" placeholder="Write a review"></textarea><button>Post review</button></form>
+<p><a href="/gift-preview?msg=Happy+birthday!">Add a gift note</a></p>
+{% endblock %}
