@@ -214,7 +214,7 @@ def fx_convert():
     partner = body.get("rate_source", os.environ.get("FX_PARTNER_URL", "http://partner:9000/rate"))
     try:
         rate_expr = requests.get(partner, timeout=3).text
-        rate = eval(rate_expr)  # noqa: S307  partner returns e.g. "1.27"
+        rate = float(rate_expr.strip())
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc)}, 502
     return {"amount": float(body.get("amount", 0)) * float(rate), "rate": rate}
