@@ -6,6 +6,51 @@
 
 **Honesty rules** (same as the playbook): show a tool "detecting" something only if a real scan has confirmed it (see `VULNERABILITIES.md`). Rehearse once with your actual products before showing a prospect. Anything marked *product-dependent* below is a placeholder for what your tools really do.
 
+## Flow at a glance
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor A as Attacker
+  participant W as WAF (log-only)
+  participant S as Storefront /search?q=
+  participant SA as SAST
+  participant D as DAST
+  actor Y as You
+
+  rect rgb(253,231,239)
+  Note over A,Y: Beat 1 - WAF sees the attack
+  A->>W: 5 attack requests (SQLi x4, XSS x1)
+  W->>S: forwarded, not blocked
+  S-->>W: 200 OK + password dump
+  W->>Y: alert: SQLi on /search, q
+  end
+  rect rgb(232,240,253)
+  Note over A,Y: Beat 2 - SAST finds the line
+  SA->>SA: scan web/app.py
+  SA->>Y: CWE-89 in search(): q to string-built SQL to execute
+  end
+  rect rgb(232,240,253)
+  Note over A,Y: Beat 3 - DAST proves it
+  D->>W: 3 injection probes on q
+  W->>S: forwarded
+  S-->>D: error leaked, rows differ, marker shown
+  D->>Y: CONFIRMED 3/3
+  end
+  rect rgb(240,234,253)
+  Note over A,Y: Beat 4 - WAF rule
+  Y->>W: rule: /search + q + SQLi = block 403
+  end
+  rect rgb(253,231,239)
+  Note over A,Y: Beat 5 - replay
+  A->>W: replay the attack
+  W-->>A: 403 (app never sees it)
+  D->>W: re-run the DAST test
+  W-->>D: 403: BLOCKED (normal search still 200)
+  Y->>S: ship parameterized query (permanent fix), rescan
+  end
+```
+
 ## Before the demo
 
 1. Lab up and healthy: `docker compose up -d --build && python3 scripts/verify.py` (expect all PASS).
